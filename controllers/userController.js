@@ -9,14 +9,47 @@ exports.getUsers = async (req, res) => {
     try {
         const { admin, limit = 20 } = req.query;
         const userId = req.user?._id;
-        // Hide all users in discreet mode from the general discovery list unless admin
-        // Also hide the current user from their own discovery feed
-        const query = admin === 'true' ? {} : { 
+
+        // Admin sees everyone without any filter
+        if (admin === 'true') {
+            const users = await User.find({})
+                .sort({ createdAt: -1 })
+                .limit(parseInt(limit))
+                .select('-password')
+                .allowDiskUse()
+                .lean();
+            return res.json(users);
+        }
+
+        // Build discovery query
+        const query = { 
             discreetMode: { $ne: true },
             _id: { $ne: userId },
             registrationStatus: 'completed',
             photos: { $exists: true, $ne: [], $not: { $size: 0 } }
         };
+
+        // Sexuality-based gender filtering
+        if (userId) {
+            const currentUser = await User.findById(userId).select('gender sexuality').lean();
+            if (currentUser) {
+                const myGender = (currentUser.gender || '').trim();
+                const mySexuality = (currentUser.sexuality || '').trim();
+
+                if (mySexuality === 'Straight') {
+                    // Straight: show opposite gender only
+                    if (myGender === 'Man') query.gender = 'Woman';
+                    else if (myGender === 'Woman') query.gender = 'Man';
+                } else if (mySexuality === 'Gay') {
+                    // Gay: show same gender (men)
+                    query.gender = 'Man';
+                } else if (mySexuality === 'Lesbian') {
+                    // Lesbian: show same gender (women)
+                    query.gender = 'Woman';
+                }
+                // Bisexual or anything else: no gender filter, show everyone
+            }
+        }
 
         const users = await User.find(query)
             .sort({ createdAt: -1 })
