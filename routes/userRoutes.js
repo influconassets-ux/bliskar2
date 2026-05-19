@@ -4,6 +4,7 @@ const { getUsers, toggleDiscreetMode, updateProfile } = require('../controllers/
 const User = require('../models/User');
 const { protect } = require('../middleware/authMiddleware');
 
+router.get('/me', protect, (req, res) => res.json(req.user));
 router.get('/', protect, getUsers);
 router.put('/discreet', protect, toggleDiscreetMode);
 router.put('/profile', protect, updateProfile);

@@ -113,7 +113,7 @@ router.get('/admin/conversations/:userId', protect, async (req, res) => {
                 conversationMap.set(otherUserId, {
                     userId: otherUserId,
                     name: otherUser.name || 'Unknown User',
-                    img: otherUser.photos?.[0] || 'https://i.pravatar.cc/150',
+                    img: otherUser.photos?.[0] || '',
                     lastMsg: msg.messageType === 'image' ? '📷 Photo' : (msg.messageType === 'gift' ? '🎁 Gift' : msg.content),
                     createdAt: msg.createdAt
                 });
@@ -304,7 +304,7 @@ router.get('/new-matches/:userId', protect, async (req, res) => {
                     newMatches.push({
                         userId: user._id,
                         name: user.name,
-                        img: user.photos?.[0] || 'https://i.pravatar.cc/150'
+                        img: user.photos?.[0] || ''
                     });
                 }
             }

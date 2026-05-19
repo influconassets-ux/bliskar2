@@ -13,7 +13,9 @@ exports.getUsers = async (req, res) => {
         // Also hide the current user from their own discovery feed
         const query = admin === 'true' ? {} : { 
             discreetMode: { $ne: true },
-            _id: { $ne: userId }
+            _id: { $ne: userId },
+            registrationStatus: 'completed',
+            photos: { $exists: true, $ne: [], $not: { $size: 0 } }
         };
 
         const users = await User.find(query)
